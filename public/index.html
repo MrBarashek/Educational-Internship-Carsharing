@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каршеринг — Бронирование</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>КарШеринг</h1>
+    <nav>
+      <a href="#catalog">Каталог</a>
+      <a href="#bookings">Мои брони</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="catalog">
+      <h2>Доступные автомобили</h2>
+      <div id="cars-list" class="cars-grid">Загрузка...</div>
+    </section>
+
+    <section id="bookings">
+      <h2>История бронирований</h2>
+      <div id="bookings-list">Загрузка...</div>
+    </section>
+  </main>
+
+  <div id="booking-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Бронирование</h3>
+      <p id="booking-car-name"></p>
+      <form id="booking-form">
+        <input type="hidden" id="book-car-id">
+        <label>Пользователь:
+          <select id="book-user-id">
+            <option value="1">Иванов Иван</option>
+            <option value="2">Петров Пётр</option>
+          </select>
+        </label>
+        <label>Начало:
+          <input type="datetime-local" id="book-start" required>
+        </label>
+        <label>Конец:
+          <input type="datetime-local" id="book-end" required>
+        </label>
+        <div class="buttons">
+          <button type="submit">Забронировать</button>
+          <button type="button" id="cancel-btn">Отмена</button>
+        </div>
+      </form>
+      <div id="booking-result"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
