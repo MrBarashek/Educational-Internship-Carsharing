@@ -130,3 +130,36 @@ section h2 { margin-bottom: 20px; font-size: 24px; }
   align-items: center;
 }
 .booking-row .status { color: #2b8a3e; font-weight: 600; }
+
+.tariff-row {
+  display: grid;
+  grid-template-columns: 1fr 110px 110px 130px 100px;
+  gap: 10px;
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  align-items: center;
+}
+.tariff-row .actions button {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: #e5e7eb;
+  cursor: pointer;
+  margin-right: 4px;
+}
+.tariff-row .actions button:hover { background: #cbd5e1; }
+
+#add-tariff-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #3b5bdb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+#add-tariff-btn:hover { background: #2f4bc4; }

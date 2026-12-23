@@ -125,6 +125,68 @@ proc getBookings(): JsonNode =
       "created_at": r[7]
     })
 
+# ===== API: список тарифов =====
+proc getTariffs(): JsonNode =
+  let db = openDb()
+  defer: db.close()
+  result = newJArray()
+  let rows = db.getAllRows(sql"""
+    SELECT id, name, price_per_minute, price_per_hour, price_per_day
+    FROM tariffs ORDER BY id
+  """)
+  for r in rows:
+    result.add(%*{
+      "id": r[0].parseInt,
+      "name": r[1],
+      "price_per_minute": r[2].parseFloat,
+      "price_per_hour": r[3].parseFloat,
+      "price_per_day": r[4].parseFloat
+    })
+
+proc createTariff(name: string, ppm, pph, ppd: float): JsonNode =
+  let db = openDb()
+  defer: db.close()
+  if name.strip().len == 0:
+    return %*{"success": false, "error": "Название тарифа обязательно"}
+  if ppm <= 0 or pph <= 0 or ppd <= 0:
+    return %*{"success": false, "error": "Цены должны быть положительными"}
+  let dup = db.getValue(sql"SELECT COUNT(*) FROM tariffs WHERE name = ?", name).parseInt()
+  if dup > 0:
+    return %*{"success": false, "error": "Тариф с таким названием уже существует"}
+  db.exec(sql"""
+    INSERT INTO tariffs (name, price_per_minute, price_per_hour, price_per_day)
+    VALUES (?, ?, ?, ?)
+  """, name, ppm, pph, ppd)
+  let id = db.getValue(sql"SELECT last_insert_rowid()").parseInt()
+  result = %*{"success": true, "tariff_id": id}
+
+proc updateTariff(id: int, name: string, ppm, pph, ppd: float): JsonNode =
+  let db = openDb()
+  defer: db.close()
+  if name.strip().len == 0:
+    return %*{"success": false, "error": "Название тарифа обязательно"}
+  if db.getValue(sql"SELECT COUNT(*) FROM tariffs WHERE id = ?", id).parseInt() == 0:
+    return %*{"success": false, "error": "Тариф не найден"}
+  if db.getValue(sql"SELECT COUNT(*) FROM tariffs WHERE name = ? AND id <> ?", name, id).parseInt() > 0:
+    return %*{"success": false, "error": "Тариф с таким названием уже существует"}
+  db.exec(sql"""
+    UPDATE tariffs SET name = ?, price_per_minute = ?, price_per_hour = ?, price_per_day = ?
+    WHERE id = ?
+  """, name, ppm, pph, ppd, id)
+  result = %*{"success": true}
+
+proc deleteTariff(id: int): JsonNode =
+  let db = openDb()
+  defer: db.close()
+  if db.getValue(sql"SELECT COUNT(*) FROM tariffs WHERE id = ?", id).parseInt() == 0:
+    return %*{"success": false, "error": "Тариф не найден"}
+  # Защита: нельзя удалить тариф, на который ссылаются автомобили
+  let used = db.getValue(sql"SELECT COUNT(*) FROM cars WHERE tariff_id = ?", id).parseInt()
+  if used > 0:
+    return %*{"success": false, "error": "Тариф используется автомобилями и не может быть удалён"}
+  db.exec(sql"DELETE FROM tariffs WHERE id = ?", id)
+  result = %*{"success": true}
+
 routes:
   get "/":
     redirect "/index.html"
@@ -167,6 +229,42 @@ routes:
     except:
       resp $(%*{"success": false, "error": getCurrentExceptionMsg()}), "application/json"
 
+  get "/api/tariffs":
+    resp $getTariffs(), "application/json"
+
+  post "/api/tariffs":
+    try:
+      let body = parseJson(request.body)
+      resp $createTariff(
+        body["name"].getStr,
+        body["price_per_minute"].getFloat,
+        body["price_per_hour"].getFloat,
+        body["price_per_day"].getFloat
+      ), "application/json"
+    except:
+      resp $(%*{"success": false, "error": getCurrentExceptionMsg()}), "application/json"
+
+  put "/api/tariffs/@id":
+    try:
+      let id = @"id".parseInt
+      let body = parseJson(request.body)
+      resp $updateTariff(
+        id,
+        body["name"].getStr,
+        body["price_per_minute"].getFloat,
+        body["price_per_hour"].getFloat,
+        body["price_per_day"].getFloat
+      ), "application/json"
+    except:
+      resp $(%*{"success": false, "error": getCurrentExceptionMsg()}), "application/json"
+
+  delete "/api/tariffs/@id":
+    try:
+      let id = @"id".parseInt
+      resp $deleteTariff(id), "application/json"
+    except:
+      resp $(%*{"success": false, "error": getCurrentExceptionMsg()}), "application/json"
+      
 echo "Сервер запущен: http://localhost:5000"
 echo "Папка public: ", getPublicDir()
 echo "index.html найден: ", fileExists(getPublicDir() / "index.html")

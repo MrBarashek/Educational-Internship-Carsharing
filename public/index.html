@@ -12,6 +12,7 @@
     <nav>
       <a href="#catalog">Каталог</a>
       <a href="#bookings">Мои брони</a>
+      <a href="#tariffs">Тарифы</a>
     </nav>
   </header>
 
@@ -51,6 +52,38 @@
         </div>
       </form>
       <div id="booking-result"></div>
+    </div>
+  </div>
+
+  <section id="tariffs">
+  <h2>Тарифы</h2>
+  <button id="add-tariff-btn">+ Добавить тариф</button>
+  <div id="tariffs-list">Загрузка...</div>
+</section>
+
+  <div id="tariff-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="tariff-modal-title">Новый тариф</h3>
+      <form id="tariff-form">
+        <input type="hidden" id="tariff-id">
+        <label>Название:
+          <input type="text" id="tariff-name" required>
+        </label>
+        <label>Цена за минуту (₽):
+          <input type="number" step="0.1" min="0" id="tariff-ppm" required>
+        </label>
+        <label>Цена за час (₽):
+          <input type="number" step="0.1" min="0" id="tariff-pph" required>
+        </label>
+        <label>Цена за сутки (₽):
+          <input type="number" step="0.1" min="0" id="tariff-ppd" required>
+        </label>
+        <div class="buttons">
+          <button type="submit">Сохранить</button>
+          <button type="button" id="tariff-cancel">Отмена</button>
+        </div>
+      </form>
+      <div id="tariff-result"></div>
     </div>
   </div>
 
